@@ -11,3 +11,4 @@ mobile/dist/
 mobile/.env
 *.log
 .DS_Store
+/strengthtracker.json
