@@ -5,7 +5,7 @@ import {useApp} from '../state';
 import {User, Job, Page} from '../types';
 import {useJob, JobStatus, JsonDetails} from '../jobs';
 import {download} from '../files';
-import {Screen, Card, Txt, Field, Choice, Toggle, Button, ErrorBox, useTask} from '../ui';
+import {Screen, Card, Txt, PageIntro, Field, Choice, Toggle, Button, ErrorBox, useTask} from '../ui';
 
 export default function SettingsScreen() {
   const {user, setUser, refresh} = useApp(), task = useTask(), work = useJob();
@@ -14,7 +14,7 @@ export default function SettingsScreen() {
   const [jobs, setJobs] = useState<Job[]>([]), [uploads, setUploads] = useState<{id: string; name: string}[]>([]);
   const [policy, setPolicy] = useState('skip'), [reviewed, setReviewed] = useState(false), [key, setKey] = useState(newKey);
   const result = work.job?.status === 'succeeded' ? work.job.result : null;
-  return <Screen><Txt large>{user!.username}</Txt><Card><Txt>profile</Txt>
+  return <Screen><PageIntro index="06" title="Settings" description={`Account: ${user!.username} · Units, data, and access.`}/><Card><Txt>profile</Txt>
     <Choice label="display and manual-entry unit" value={unit} onChange={v => setUnit(v as 'kg' | 'lb')} options={[{label: 'lb', value: 'lb'}, {label: 'kg', value: 'kg'}]}/><Field label="timezone (iana name)" value={tz} onChangeText={setTz}/>
     <Toggle label="allow my history to inform other lifters’ population priors" value={consent} onChange={setConsent}/><Txt muted>off by default. only aggregate prior parameters are returned to other users. revoking consent excludes future fits; it cannot retract aggregates already calculated. matching is by normalized lift name.</Txt>
     <Button title="save profile" disabled={task.busy} onPress={() => task.run(async () => { const saved = await api<User>('/me/', 'PATCH', {display_unit: unit, timezone: tz, pool_opt_in: consent}); setUser(saved); setMessage('profile saved'); await refresh(); })}/>

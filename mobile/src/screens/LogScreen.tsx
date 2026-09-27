@@ -6,7 +6,7 @@ import {useApp} from '../state';
 import {Workout} from '../types';
 import {normalizeSets, DraftSet} from '../validation';
 import {dateInTimezone, isDateOnly} from '../sessionDate';
-import {Screen, Card, Txt, Field, Button, Toggle, Choice, LiftChoice, ErrorBox, Busy, useTask} from '../ui';
+import {Screen, Card, Txt, PageIntro, Field, Button, Toggle, Choice, LiftChoice, ErrorBox, Busy, useTask} from '../ui';
 
 type Draft = {date: string; tag: string; notes: string; rows: DraftSet[]; key: string; version?: number};
 const blankSet = (): DraftSet => ({weight: '', reps: '5', rir: '2', set_type: 'work', include_in_estimate: true});
@@ -79,7 +79,7 @@ export default function LogScreen({navigation, route}: any) {
     api<Workout>(`/workouts/${editId}/`).then(w => { if (!gone) setWorkout(w); }).catch(e => { if (!gone) task.setError(e.message); }).finally(() => { if (!gone) setLoading(false); });
     return () => { gone = true; };
   }, [editId]);
-  return <Screen>{!editId && <><LiftChoice/><Card><Field label="new lift name" value={name} onChangeText={setName}/><Button title="add lift" secondary disabled={!name.trim() || task.busy} onPress={() => task.run(async () => {
+  return <Screen><PageIntro index="02" title={editId ? 'Edit session' : 'Log session'} description="Capture the work. Each set informs workload; eligible sets inform capacity."/>{!editId && <><LiftChoice/><Card><Field label="new lift name" value={name} onChangeText={setName}/><Button title="add lift" secondary disabled={!name.trim() || task.busy} onPress={() => task.run(async () => {
     const lift = await api<{id: number}>('/lifts/', 'POST', {name}); await refresh(); setLiftId(lift.id); setName('');
   })}/></Card></>}<ErrorBox message={task.error}/>{loading && <Busy/>}
     {editId ? workout && <WorkoutForm key={`edit-${workout.id}-${workout.version}`} workout={workout} liftId={workout.lift_id} onSaved={() => navigation.goBack()}/> : liftId && <WorkoutForm key={`${user!.id}-${liftId}-${user!.display_unit}`} liftId={liftId} onSaved={() => navigation.navigate('history')}/>}

@@ -1,18 +1,19 @@
 import React, {useState} from 'react';
+import {Text, View} from 'react-native';
 import {authenticate, API_URL} from '../api';
 import {useApp} from '../state';
 import {User} from '../types';
-import {Screen, Card, Txt, Field, Button, ErrorBox, useTask} from '../ui';
+import {Screen, Card, Txt, Eyebrow, Field, Button, ErrorBox, useColors, useTask} from '../ui';
 
 export default function AuthScreen() {
   const registrationOpen = process.env.EXPO_PUBLIC_REGISTRATION_OPEN !== '0';
-  const {setUser} = useApp(), task = useTask();
+  const {setUser} = useApp(), task = useTask(), c = useColors();
   const [mode, setMode] = useState<'login' | 'register' | 'recover'>('login');
   const [username, setUsername] = useState(''), [password, setPassword] = useState(''), [key, setKey] = useState('');
   const [welcome, setWelcome] = useState<{user: User; recovery_key: string} | null>(null);
-  if (welcome) return <Screen><Card><Txt large>save your recovery key</Txt><Txt>this is shown once. keep it in your password manager; it is the only self-service password reset method.</Txt><Txt>{welcome.recovery_key}</Txt><Button title="i saved the key · continue" onPress={() => setUser(welcome.user)}/></Card></Screen>;
-  return <Screen><Txt large>StrengthTracker</Txt><Txt muted>Log the work. Track the uncertainty.</Txt><Card>
-    <Txt large>{mode === 'register' ? 'create account' : mode === 'recover' ? 'recover account' : 'welcome back'}</Txt>
+  if (welcome) return <Screen><View style={{width: '100%', maxWidth: 480, alignSelf: 'center'}}><Card accent><Eyebrow>Secure credential / one time</Eyebrow><Txt large>Save your recovery key</Txt><Txt>This is shown once. Keep it in your password manager; it is the only self-service password reset method.</Txt><Txt>{welcome.recovery_key}</Txt><Button title="I saved the key · Continue" onPress={() => setUser(welcome.user)}/></Card></View></Screen>;
+  return <Screen><View style={{width: '100%', maxWidth: 480, alignSelf: 'center', gap: 16}}><View style={{paddingTop: 24, paddingBottom: 16, gap: 8}}><Eyebrow>Training intelligence / secure access</Eyebrow><Text style={{color: c.text, fontSize: 40, lineHeight: 46, fontWeight: '800', letterSpacing: -1}}>STRENGTH</Text><Text style={{color: c.accent, fontSize: 40, lineHeight: 46, fontWeight: '800', letterSpacing: -1}}> / TRACKER</Text><Txt muted>Log the work. Track the uncertainty. Know what to lift next.</Txt></View><Card accent>
+    <Eyebrow>{mode === 'register' ? 'New athlete' : mode === 'recover' ? 'Account recovery' : 'Athlete access'}</Eyebrow><Txt large>{mode === 'register' ? 'Create account' : mode === 'recover' ? 'Recover account' : 'Welcome back'}</Txt>
     <Field label="username" value={username} onChangeText={setUsername}/>
     <Field label={mode === 'recover' ? 'new password' : 'password'} value={password} onChangeText={setPassword} secure/>
     {mode === 'recover' && <Field label="recovery key" value={key} onChangeText={setKey} secure/>}
@@ -25,5 +26,5 @@ export default function AuthScreen() {
     })}/>
     {registrationOpen ? <Button title={mode === 'login' ? 'Create an account' : 'Back to sign in'} secondary disabled={task.busy} onPress={() => setMode(mode === 'login' ? 'register' : 'login')}/> : <Txt muted>Registration is closed while this site is under review. Existing accounts can sign in.</Txt>}
     {mode === 'login' && <Button title="forgot password?" secondary disabled={task.busy} onPress={() => setMode('recover')}/>}
-  </Card><Txt muted>api: {API_URL}</Txt></Screen>;
+  </Card><Txt muted>Connection: {API_URL}</Txt></View></Screen>;
 }

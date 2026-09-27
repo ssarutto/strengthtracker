@@ -3,7 +3,7 @@ import {api} from '../api';
 import {useApp} from '../state';
 import {Config} from '../types';
 import {JobStatus, useJob, JsonDetails} from '../jobs';
-import {Screen, Card, Txt, Field, Button, Toggle, Choice, LiftChoice, ErrorBox, useTask} from '../ui';
+import {Screen, Card, Txt, PageIntro, Field, Button, Toggle, Choice, LiftChoice, ErrorBox, useTask} from '../ui';
 
 const FIT_FIELDS = ['half_life_days', 'b_fraction', 'session_sd_fraction', 'set_sd_fraction', 'rir_sd_reps', 'fatigue_stationary_sd_fraction', 'strength_rw_sd_fraction'];
 export default function CalibrationScreen() {
@@ -20,7 +20,7 @@ export default function CalibrationScreen() {
     setApplied(false); await work.start(`/lifts/${liftId}/analyze/`, {kind, options: {fields, points: Number(points), population, ...extra}});
   });
   const result = work.job?.status === 'succeeded' ? work.job.result : null;
-  return <Screen><LiftChoice/><Card><Txt large>calibration & diagnostics</Txt><Txt muted>start with half-life and dose response. freely fitting all noise terms from a short history can make different explanations indistinguishable. likelihood is not physiological proof.</Txt>
+  return <Screen><PageIntro index="05" title="Model diagnostics" description="Inspect assumptions, calibration, and uncertainty behind your forecasts."/><LiftChoice/><Card><Txt large>calibration & diagnostics</Txt><Txt muted>start with half-life and dose response. freely fitting all noise terms from a short history can make different explanations indistinguishable. likelihood is not physiological proof.</Txt>
     <Choice label="grid points per axis" value={points} onChange={setPoints} options={['7', '11', '21'].map(n => ({label: `${n} × ${n}`, value: n}))}/>
     <Toggle label="borrow a population prior (requires sharing consent)" value={population} onChange={setPopulation}/>
     <Txt muted>{user!.pool_opt_in ? 'sharing enabled' : 'sharing disabled'} · population fitting needs five other consenting lifters with at least 12 eligible sessions for the same normalized lift name. otherwise use the weak, untrained prior.</Txt>
