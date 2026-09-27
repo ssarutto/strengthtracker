@@ -1,0 +1,1537 @@
+openapi: 3.0.3
+info:
+  title: StrengthTracker API
+  version: 4.0.0
+paths:
+  /api/v1/auth/login/:
+    post:
+      operationId: v1_auth_login_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthenticationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AuthenticationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AuthenticationRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/logout/:
+    post:
+      operationId: v1_auth_logout_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/auth/recover/:
+    post:
+      operationId: v1_auth_recover_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthenticationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AuthenticationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AuthenticationRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/recovery-key/:
+    post:
+      operationId: v1_auth_recovery_key_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecoveryKeyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RecoveryKeyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RecoveryKeyRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/refresh/:
+    post:
+      operationId: v1_auth_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SafeRefresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SafeRefresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SafeRefresh'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SafeRefresh'
+          description: ''
+  /api/v1/auth/register/:
+    post:
+      operationId: v1_auth_register_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthenticationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AuthenticationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AuthenticationRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/exports/{kind}/:
+    get:
+      operationId: v1_exports_retrieve
+      parameters:
+      - in: path
+        name: kind
+        schema:
+          type: string
+          enum:
+          - csv
+          - json
+          - xlsx
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/forecasts/:
+    get:
+      operationId: v1_forecasts_list
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedForecastList'
+          description: ''
+    post:
+      operationId: v1_forecasts_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobReference'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/JobReference'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/JobReference'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Forecast'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Forecast'
+          description: ''
+  /api/v1/forecasts/{id}/:
+    get:
+      operationId: v1_forecasts_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this forecast.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Forecast'
+          description: ''
+  /api/v1/imports/{preview_id}/commit/:
+    post:
+      operationId: v1_imports_commit_create
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: 8–100 characters. Reuse for an unchanged retry; use a new key
+          after changing the payload.
+        required: true
+      - in: path
+        name: preview_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportPolicy'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ImportPolicy'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ImportPolicy'
+      security:
+      - jwtAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+          description: ''
+  /api/v1/imports/{preview_id}/errors/:
+    get:
+      operationId: v1_imports_errors_retrieve
+      parameters:
+      - in: path
+        name: preview_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/imports/preview/:
+    post:
+      operationId: v1_imports_preview_create
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: 8–100 characters. Reuse for an unchanged retry; use a new key
+          after changing the payload.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportPreviewRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ImportPreviewRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ImportPreviewRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+          description: ''
+  /api/v1/jobs/:
+    get:
+      operationId: v1_jobs_list
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedJobList'
+          description: ''
+  /api/v1/jobs/{id}/:
+    get:
+      operationId: v1_jobs_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this job.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+          description: ''
+  /api/v1/lifts/:
+    get:
+      operationId: v1_lifts_list
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedLiftList'
+          description: ''
+    post:
+      operationId: v1_lifts_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Lift'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Lift'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Lift'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lift'
+          description: ''
+  /api/v1/lifts/{id}/:
+    get:
+      operationId: v1_lifts_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this lift.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lift'
+          description: ''
+    patch:
+      operationId: v1_lifts_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this lift.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedLift'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedLift'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedLift'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lift'
+          description: ''
+  /api/v1/lifts/{id}/analyze/:
+    post:
+      operationId: v1_lifts_analyze_create
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: 8–100 characters. Reuse for an unchanged retry; use a new key
+          after changing the payload.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this lift.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalysisRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AnalysisRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AnalysisRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+          description: ''
+  /api/v1/lifts/{id}/apply-calibration/:
+    post:
+      operationId: v1_lifts_apply_calibration_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this lift.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobReference'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/JobReference'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/JobReference'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelConfiguration'
+          description: ''
+  /api/v1/lifts/{id}/config/:
+    get:
+      operationId: v1_lifts_config_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this lift.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelConfiguration'
+          description: ''
+    patch:
+      operationId: v1_lifts_config_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this lift.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedModelConfiguration'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedModelConfiguration'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedModelConfiguration'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelConfiguration'
+          description: ''
+  /api/v1/lifts/{id}/overview/:
+    get:
+      operationId: v1_lifts_overview_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this lift.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/me/:
+    get:
+      operationId: v1_me_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+    put:
+      operationId: v1_me_update
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Profile'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Profile'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Profile'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+    patch:
+      operationId: v1_me_partial_update
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProfile'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProfile'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProfile'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+  /api/v1/operations/{operation_id}/undo/:
+    post:
+      operationId: v1_operations_undo_create
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: 8–100 characters. Reuse for an unchanged retry; use a new key
+          after changing the payload.
+        required: true
+      - in: path
+        name: operation_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/uploads/:
+    get:
+      operationId: v1_uploads_list
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UploadResponse'
+          description: ''
+    post:
+      operationId: v1_uploads_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FileUpload'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FileUpload'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadResponse'
+          description: ''
+  /api/v1/uploads/{upload_id}/inspect/:
+    post:
+      operationId: v1_uploads_inspect_create
+      parameters:
+      - in: path
+        name: upload_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SheetInspectionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SheetInspectionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SheetInspectionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    delete:
+      operationId: v1_uploads_inspect_destroy
+      parameters:
+      - in: path
+        name: upload_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/workouts/:
+    get:
+      operationId: v1_workouts_list
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedWorkoutList'
+          description: ''
+    post:
+      operationId: v1_workouts_create
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: 8–100 characters. Reuse for an unchanged retry; use a new key
+          after changing the payload.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkoutInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WorkoutInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WorkoutInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/workouts/{id}/:
+    get:
+      operationId: v1_workouts_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this workout.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workout'
+          description: ''
+    put:
+      operationId: v1_workouts_update
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: 8–100 characters. Reuse for an unchanged retry; use a new key
+          after changing the payload.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this workout.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkoutInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WorkoutInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WorkoutInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    delete:
+      operationId: v1_workouts_destroy
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: 8–100 characters. Reuse for an unchanged retry; use a new key
+          after changing the payload.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this workout.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+components:
+  schemas:
+    AnalysisRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        options: {}
+      required:
+      - kind
+    AuthenticationRequest:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          writeOnly: true
+        recovery_key:
+          type: string
+          writeOnly: true
+      required:
+      - password
+      - username
+    FileUpload:
+      type: object
+      properties:
+        file:
+          type: string
+          format: uri
+      required:
+      - file
+    Forecast:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        lift_id:
+          type: integer
+          readOnly: true
+        issued_at:
+          type: string
+          format: date-time
+          readOnly: true
+        target_at:
+          type: string
+          format: date-time
+          readOnly: true
+        snapshot:
+          readOnly: true
+      required:
+      - id
+      - issued_at
+      - lift_id
+      - snapshot
+      - target_at
+    ImportPolicy:
+      type: object
+      properties:
+        policy:
+          allOf:
+          - $ref: '#/components/schemas/PolicyEnum'
+          default: skip
+    ImportPreviewRequest:
+      type: object
+      properties:
+        upload_id:
+          type: string
+          format: uuid
+        sheets:
+          type: array
+          items: {}
+      required:
+      - sheets
+      - upload_id
+    Job:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          type: string
+          readOnly: true
+        lift_id:
+          type: integer
+          nullable: true
+          readOnly: true
+        status:
+          type: string
+          readOnly: true
+        progress:
+          type: number
+          format: double
+          readOnly: true
+        result:
+          readOnly: true
+        error:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        started_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        finished_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - created_at
+      - error
+      - finished_at
+      - id
+      - kind
+      - lift_id
+      - progress
+      - result
+      - started_at
+      - status
+    JobReference:
+      type: object
+      properties:
+        job_id:
+          type: string
+          format: uuid
+      required:
+      - job_id
+    KindEnum:
+      enum:
+      - forecast
+      - calibrate
+      - profile
+      - backtest
+      - simulation
+      - projection
+      type: string
+      description: |-
+        * `forecast` - forecast
+        * `calibrate` - calibrate
+        * `profile` - profile
+        * `backtest` - backtest
+        * `simulation` - simulation
+        * `projection` - projection
+    Lift:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 160
+        pool_group:
+          type: string
+          maxLength: 160
+      required:
+      - id
+      - name
+    LogoutRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+      required:
+      - refresh
+    ModelConfiguration:
+      type: object
+      properties:
+        version:
+          type: integer
+        params: {}
+        calibration: {}
+        legacy_params: {}
+        model_version:
+          type: string
+          readOnly: true
+      required:
+      - model_version
+      - params
+      - version
+    PaginatedForecastList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=400&limit=100
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=200&limit=100
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Forecast'
+    PaginatedJobList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=400&limit=100
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=200&limit=100
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Job'
+    PaginatedLiftList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=400&limit=100
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=200&limit=100
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Lift'
+    PaginatedWorkoutList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=400&limit=100
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=200&limit=100
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Workout'
+    PatchedLift:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 160
+        pool_group:
+          type: string
+          maxLength: 160
+    PatchedModelConfiguration:
+      type: object
+      properties:
+        version:
+          type: integer
+        params: {}
+        calibration: {}
+        legacy_params: {}
+        model_version:
+          type: string
+          readOnly: true
+    PatchedProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+        display_unit:
+          type: string
+          maxLength: 2
+        timezone:
+          type: string
+          maxLength: 80
+        pool_opt_in:
+          type: boolean
+        data_version:
+          type: integer
+          readOnly: true
+    PolicyEnum:
+      enum:
+      - skip
+      - merge
+      - replace
+      type: string
+      description: |-
+        * `skip` - skip
+        * `merge` - merge
+        * `replace` - replace
+    Profile:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+        display_unit:
+          type: string
+          maxLength: 2
+        timezone:
+          type: string
+          maxLength: 80
+        pool_opt_in:
+          type: boolean
+        data_version:
+          type: integer
+          readOnly: true
+      required:
+      - data_version
+      - id
+      - username
+    RecoveryKeyRequest:
+      type: object
+      properties:
+        password:
+          type: string
+          writeOnly: true
+      required:
+      - password
+    SafeRefresh:
+      type: object
+      properties:
+        refresh:
+          type: string
+        access:
+          type: string
+          readOnly: true
+      required:
+      - access
+      - refresh
+    Set:
+      type: object
+      properties:
+        weight:
+          type: number
+          format: double
+          maximum: 10000
+          minimum: 0
+        reps:
+          type: integer
+          maximum: 100
+          minimum: 1
+        rir:
+          type: number
+          format: double
+          maximum: 10
+          minimum: 0
+          nullable: true
+        set_number:
+          type: integer
+          readOnly: true
+        set_type:
+          allOf:
+          - $ref: '#/components/schemas/SetTypeEnum'
+          default: work
+        include_in_estimate:
+          type: boolean
+          default: true
+      required:
+      - reps
+      - set_number
+      - weight
+    SetTypeEnum:
+      enum:
+      - work
+      - warmup
+      type: string
+      description: |-
+        * `work` - work
+        * `warmup` - warmup
+    SheetInspectionRequest:
+      type: object
+      properties:
+        sheet:
+          type: string
+        header_row:
+          type: integer
+          minimum: 0
+          nullable: true
+        last_row:
+          type: integer
+          minimum: 0
+      required:
+      - sheet
+    UnitEnum:
+      enum:
+      - lb
+      - kg
+      type: string
+      description: |-
+        * `lb` - lb
+        * `kg` - kg
+    UploadResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        sheets:
+          type: array
+          items:
+            type: string
+          readOnly: true
+      required:
+      - id
+      - name
+      - sheets
+    Workout:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        lift_id:
+          type: integer
+          readOnly: true
+        lift_name:
+          type: string
+          readOnly: true
+        performed_at:
+          type: string
+          format: date-time
+          readOnly: true
+        local_date:
+          type: string
+          format: date
+          readOnly: true
+        session_tag:
+          type: string
+          readOnly: true
+        notes:
+          type: string
+          readOnly: true
+        source:
+          type: string
+          readOnly: true
+        version:
+          type: integer
+          readOnly: true
+        sets:
+          type: array
+          items:
+            $ref: '#/components/schemas/Set'
+          readOnly: true
+        unit:
+          type: string
+          readOnly: true
+      required:
+      - id
+      - lift_id
+      - lift_name
+      - local_date
+      - notes
+      - performed_at
+      - session_tag
+      - sets
+      - source
+      - unit
+      - version
+    WorkoutInput:
+      type: object
+      properties:
+        lift_id:
+          type: integer
+          minimum: 1
+        performed_at:
+          type: string
+          maxLength: 80
+        session_tag:
+          type: string
+          default: daily
+          maxLength: 160
+        notes:
+          type: string
+          default: ''
+          maxLength: 10000
+        unit:
+          allOf:
+          - $ref: '#/components/schemas/UnitEnum'
+          default: lb
+        sets:
+          type: array
+          items:
+            $ref: '#/components/schemas/Set'
+        version:
+          type: integer
+          minimum: 1
+      required:
+      - lift_id
+      - performed_at
+      - sets
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

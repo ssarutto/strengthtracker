@@ -1,0 +1,13 @@
+.env
+.venv/
+node_modules/
+__pycache__/
+*.py[cod]
+*.sqlite3*
+private_media/
+staticfiles/
+mobile/.expo/
+mobile/dist/
+mobile/.env
+*.log
+.DS_Store

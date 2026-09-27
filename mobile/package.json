@@ -1,0 +1,44 @@
+{
+  "name": "strengthtracker-mobile",
+  "version": "4.0.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.cjs"
+  },
+  "dependencies": {
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-native-picker/picker": "2.11.4",
+    "@react-navigation/bottom-tabs": "^7.18.18",
+    "@react-navigation/native": "^7.3.18",
+    "@react-navigation/native-stack": "^7.18.10",
+    "expo": "57.0.20",
+    "expo-crypto": "~57.0.2",
+    "expo-document-picker": "~57.0.1",
+    "expo-file-system": "~57.0.6",
+    "expo-secure-store": "~57.0.3",
+    "expo-sharing": "~57.0.18",
+    "expo-status-bar": "~57.0.1",
+    "query-string": "file:./vendor/query-string-compat",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-native": "0.86.3",
+    "react-native-safe-area-context": "~5.7.0",
+    "react-native-screens": "~4.26.0",
+    "react-native-svg": "15.15.4",
+    "react-native-web": "~0.21.0"
+  },
+  "overrides": {
+    "xcode": {"uuid": "11.1.1"},
+    "@react-navigation/core": {"query-string": "$query-string"}
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.18",
+    "typescript": "~5.9.3"
+  }
+}

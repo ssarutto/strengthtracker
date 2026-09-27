@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "StrengthTracker", "slug": "strengthtracker", "version": "4.0.0",
+    "orientation": "default", "userInterfaceStyle": "automatic",
+    "ios": {"supportsTablet": true, "bundleIdentifier": "com.example.strengthtracker"},
+    "android": {"package": "com.example.strengthtracker"},
+    "web": {"bundler": "metro"},
+    "plugins": ["expo-secure-store", "expo-document-picker"]
+  }
+}

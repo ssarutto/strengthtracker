@@ -1,0 +1,10 @@
+export type User = {id: number; username: string; display_unit: 'lb' | 'kg'; timezone: string; pool_opt_in: boolean; data_version: number};
+export type Lift = {id: number; name: string; pool_group: string};
+export type SetRow = {weight: number; reps: number; rir: number | null; set_type: 'work' | 'warmup'; include_in_estimate: boolean; set_number?: number};
+export type Workout = {id: number; lift_id: number; lift_name: string; performed_at: string; local_date: string; session_tag: string; notes: string; sets: SetRow[]; version: number; unit: 'lb'};
+export type Page<T> = {count: number; next: string | null; previous: string | null; results: T[]};
+export type Job = {id: string; kind: string; lift_id?: number; status: 'queued' | 'running' | 'succeeded' | 'failed'; progress: number; result: Record<string, any>; error: string; created_at: string};
+export type Config = {params: Record<string, number>; calibration: Record<string, any>; version: number; legacy_params: Record<string, unknown>; model_version: string};
+export type Prescription = {weight_lb: number | null; low_lb: number; high_lb: number; sets: number; reps: number; rir: number; note: string};
+export type Prediction = {mean: number; low: number; high: number; fresh: number; fatigue: number; when: string; uncertainty?: string; count: number; reps: number; rir: number; prescription?: Prescription};
+export type Overview = {sessions: number; config: Config; current: Prediction | null; gain: [number, number] | null; records: Record<string, any>[]; records_total: number; scores: Record<string, any>[]; note: string};
