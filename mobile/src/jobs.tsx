@@ -25,11 +25,12 @@ export function useJob() {
 }
 export function JobStatus({job, error}: {job: Job | null; error?: string}) {
   if (!job) return null;
-  return <Card><Txt>{job.kind.replaceAll('_', ' ')} · {job.status}{job.status === 'running' ? ` · ${Math.round(job.progress * 100)}%` : ''}</Txt>
-    {job.status === 'queued' && <Txt muted>waiting for the background worker. this job survives closing the app; find it again in settings → recent jobs.</Txt>}
+  const kind = job.kind.replaceAll('_', ' ');
+  return <Card><Txt>{kind.charAt(0).toUpperCase() + kind.slice(1)} · {job.status.charAt(0).toUpperCase() + job.status.slice(1)}{job.status === 'running' ? ` · ${Math.round(job.progress * 100)}%` : ''}</Txt>
+    {job.status === 'queued' && <Txt muted>Waiting for the background worker. This job survives closing the app; find it again in Settings → Recent background jobs.</Txt>}
     <ErrorBox message={job.error || error}/></Card>;
 }
-export function JsonDetails({value, title = 'full results'}: {value: unknown; title?: string}) {
+export function JsonDetails({value, title = 'Full results'}: {value: unknown; title?: string}) {
   const [open, setOpen] = useState(false);
-  return <><Button title={open ? 'hide details' : title} secondary onPress={() => setOpen(!open)}/>{open && <Txt muted>{JSON.stringify(value, null, 2)}</Txt>}</>;
+  return <><Button title={open ? 'Hide details' : title} secondary onPress={() => setOpen(!open)}/>{open && <Txt muted>{JSON.stringify(value, null, 2)}</Txt>}</>;
 }

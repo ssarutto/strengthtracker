@@ -43,21 +43,21 @@ function WorkoutForm({workout, liftId, onSaved}: {workout?: Workout; liftId: num
   const rowChange = (i: number, value: Partial<DraftSet>) => change({rows: draft.rows.map((s, j) => j === i ? {...s, ...value} : s)});
   if (!ready) return <Busy label="restoring local draft…"/>;
   return <>
-    <Card><Txt large>{workout ? 'Edit session' : 'Log session'}</Txt><Txt muted>Enter loads in {user!.display_unit}. Blank RIR means unknown, not zero. Dates use your profile timezone ({user!.timezone}).</Txt>
+    <Card><Txt large>Session details</Txt><Txt muted>Enter loads in {user!.display_unit}. Blank RIR means unknown, not zero. Dates use your profile timezone ({user!.timezone}).</Txt>
       <Field label="Completed date (YYYY-MM-DD)" value={draft.date} onChangeText={date => change({date})} placeholder="YYYY-MM-DD"/>
-      <Field label="session label" value={draft.tag} onChangeText={tag => change({tag})}/><Field label="notes" value={draft.notes} onChangeText={notes => change({notes})} multiline/>
+      <Field label="Session label" value={draft.tag} onChangeText={tag => change({tag})}/><Field label="Notes" value={draft.notes} onChangeText={notes => change({notes})} multiline/>
     </Card>
-    {draft.rows.map((s, i) => <Card key={i}><Txt>set {i + 1}</Txt><View style={{flexDirection: 'row', gap: 10}}><Field label={`weight (${user!.display_unit})`} value={s.weight} onChangeText={weight => rowChange(i, {weight})} numeric/><Field label="reps" value={s.reps} onChangeText={reps => rowChange(i, {reps})} numeric/><Field label="rir (optional)" value={s.rir} onChangeText={rir => rowChange(i, {rir})} numeric/></View>
-      <Choice label="set type" value={s.set_type} options={[{label: 'work', value: 'work'}, {label: 'warm-up', value: 'warmup'}]} onChange={v => rowChange(i, {set_type: v as DraftSet['set_type']})}/>
-      <Toggle label="use for capacity estimate when eligible" value={s.include_in_estimate} onChange={include_in_estimate => rowChange(i, {include_in_estimate})}/>
-      <Button title={`remove set ${i + 1}`} danger disabled={draft.rows.length === 1 || task.busy} onPress={() => change({rows: draft.rows.filter((_, j) => j !== i)})}/>
+    {draft.rows.map((s, i) => <Card key={i}><Txt>Set {i + 1}</Txt><Field label={`Weight (${user!.display_unit})`} value={s.weight} onChangeText={weight => rowChange(i, {weight})} numeric/><View style={{flexDirection: 'row', gap: 8}}><View style={{flex: 1, minWidth: 0}}><Field label="Reps" value={s.reps} onChangeText={reps => rowChange(i, {reps})} numeric/></View><View style={{flex: 1, minWidth: 0}}><Field label="RIR (optional)" value={s.rir} onChangeText={rir => rowChange(i, {rir})} numeric/></View></View>
+      <Choice label="Set type" value={s.set_type} options={[{label: 'work', value: 'work'}, {label: 'warm-up', value: 'warmup'}]} onChange={v => rowChange(i, {set_type: v as DraftSet['set_type']})}/>
+      <Toggle label="Use for capacity estimate when eligible" value={s.include_in_estimate} onChange={include_in_estimate => rowChange(i, {include_in_estimate})}/>
+      <Button title={`Remove set ${i + 1}`} danger disabled={draft.rows.length === 1 || task.busy} onPress={() => change({rows: draft.rows.filter((_, j) => j !== i)})}/>
     </Card>)}
-    <Card><Field label="copies of last set to add" value={repeat} onChangeText={setRepeat} numeric/><Button title="add sets" secondary disabled={task.busy} onPress={() => {
+    <Card><Field label="Copies of last set to add" value={repeat} onChangeText={setRepeat} numeric/><Button title="Add sets" secondary disabled={task.busy} onPress={() => {
       const count = Number(repeat);
       if (!Number.isInteger(count) || count < 1 || count > 100 || count + draft.rows.length > 1000) { task.setError('add 1–100 copies, with at most 1,000 sets per session.'); return; }
       change({rows: [...draft.rows, ...Array.from({length: count}, () => ({...draft.rows[draft.rows.length - 1]}))]});
     }}/><ErrorBox message={task.error || draftError}/>
-      <Button title={task.busy ? 'saving…' : workout ? 'save changes' : 'save session'} disabled={task.busy} onPress={() => task.run(async () => {
+      <Button title={task.busy ? 'Saving…' : workout ? 'Save changes' : 'Save session'} disabled={task.busy} onPress={() => task.run(async () => {
         if (!isDateOnly(draft.date)) throw new Error('Enter a valid date as YYYY-MM-DD.');
         const performedAt = workout && draft.date === workout.local_date ? workout.performed_at : draft.date;
         const payload = {lift_id: liftId, performed_at: performedAt, session_tag: draft.tag, notes: draft.notes, unit: user!.display_unit, version: draft.version,
@@ -66,7 +66,7 @@ function WorkoutForm({workout, liftId, onSaved}: {workout?: Workout; liftId: num
         await AsyncStorage.removeItem(storageKey);
         setDraft(initialDraft(undefined, user!.display_unit, user!.timezone));
         await refresh(); onSaved();
-      })}/><Txt muted>drafts are saved on this device, scoped to your account and lift. saving to the server requires a connection. excluded sets still contribute to workload.</Txt>
+      })}/><Txt muted>Drafts are saved on this device, scoped to your account and lift. Saving to the server requires a connection. Excluded sets still contribute to workload.</Txt>
     </Card>
   </>;
 }
@@ -79,9 +79,11 @@ export default function LogScreen({navigation, route}: any) {
     api<Workout>(`/workouts/${editId}/`).then(w => { if (!gone) setWorkout(w); }).catch(e => { if (!gone) task.setError(e.message); }).finally(() => { if (!gone) setLoading(false); });
     return () => { gone = true; };
   }, [editId]);
-  return <Screen><PageIntro index="02" title={editId ? 'Edit session' : 'Log session'} description="Capture the work. Each set informs workload; eligible sets inform capacity."/>{!editId && <><LiftChoice/><Card><Field label="new lift name" value={name} onChangeText={setName}/><Button title="add lift" secondary disabled={!name.trim() || task.busy} onPress={() => task.run(async () => {
+  const addLift = <Card><Field label="New lift name" value={name} onChangeText={setName}/><Button title="Add lift" secondary disabled={!name.trim() || task.busy} onPress={() => task.run(async () => {
     const lift = await api<{id: number}>('/lifts/', 'POST', {name}); await refresh(); setLiftId(lift.id); setName('');
-  })}/></Card></>}<ErrorBox message={task.error}/>{loading && <Busy/>}
+  })}/></Card>;
+  return <Screen><PageIntro index="02" title={editId ? 'Edit session' : 'Log session'} description="Capture the work. Each set informs workload; eligible sets inform capacity."/>{!editId && <LiftChoice/>}{!editId && !liftId && addLift}<ErrorBox message={task.error}/>{loading && <Busy/>}
     {editId ? workout && <WorkoutForm key={`edit-${workout.id}-${workout.version}`} workout={workout} liftId={workout.lift_id} onSaved={() => navigation.goBack()}/> : liftId && <WorkoutForm key={`${user!.id}-${liftId}-${user!.display_unit}`} liftId={liftId} onSaved={() => navigation.navigate('history')}/>}
+    {!editId && !!liftId && addLift}
   </Screen>;
 }

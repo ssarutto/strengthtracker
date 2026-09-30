@@ -55,7 +55,7 @@ export default function ImportScreen() {
   const committed = work.job?.kind === 'import_commit' && work.job.status === 'succeeded' ? work.job.result : null;
   useEffect(() => { if (committed) refresh().catch(e => task.setError(e.message)); }, [work.job?.id, work.job?.status]);
   return <Screen><PageIntro index="04" title="Bulk import" description="Bring in spreadsheet sessions, inspect mappings, and review the batch before saving."/><Txt muted>Excel (.xlsx, .xlsm, .xls) or CSV. Macros are never executed.</Txt>
-    <Button title={upload ? 'choose another file' : 'choose spreadsheet'} disabled={task.busy || work.active} onPress={() => task.run(selectFile)}/>
+    <Button title={upload ? 'Choose another file' : 'Choose spreadsheet'} disabled={task.busy || work.active} onPress={() => task.run(selectFile)}/>
     {upload && <Card><Txt>{upload.name}</Txt><Choice label="sheet to configure" value={sheet} options={upload.sheets.map(s => ({label: s, value: s}))} onChange={s => { setSheet(s); setInspection(null); setHeader(''); }}/>
       <Field label="header row (1-based; blank = detect)" value={header} onChangeText={s => { setHeader(s); setInspection(null); }} numeric/><Field label="last sheet row (0 = all)" value={lastRow} onChangeText={s => { setLastRow(s); setInspection(null); }} numeric/>
       <Button title="inspect columns" secondary disabled={task.busy || work.active} onPress={() => task.run(inspect)}/>
