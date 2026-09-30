@@ -311,6 +311,16 @@ class AuthenticationTests(TestCase):
         result = self.post("register", {"username": "newuser", "password": "correct-horse-tracker-438"})
         self.assertEqual(result.status_code, 201, result.data)
         return result.data
+    def test_browser_preflight_allows_idempotent_posts(self):
+        response = self.client.options(
+            "/api/v1/lifts/1/analyze/",
+            HTTP_ORIGIN="http://localhost:19006",
+            HTTP_ACCESS_CONTROL_REQUEST_METHOD="POST",
+            HTTP_ACCESS_CONTROL_REQUEST_HEADERS="authorization,content-type,idempotency-key",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Access-Control-Allow-Origin"], "http://localhost:19006")
+        self.assertIn("idempotency-key", response["Access-Control-Allow-Headers"].lower())
     def test_register_login_refresh_logout_and_old_refresh_rejected(self):
         data = self.register()
         refresh = self.post("refresh", {"refresh": data["refresh"]})
