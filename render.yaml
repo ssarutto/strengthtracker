@@ -1,9 +1,9 @@
 services:
   - type: web
-    name: strengthtracker-web
+    name: Hermes
     runtime: docker
-    plan: 1c-2g
-    region: ohio
+    plan: 0.5c-512mb
+    region: virginia
     dockerfilePath: ./Dockerfile.render
     dockerContext: .
     healthCheckPath: /health/
@@ -35,13 +35,15 @@ services:
           property: connectionString
   - type: keyvalue
     name: strengthtracker-cache
-    plan: 256mb
-    region: ohio
+    plan: free
+    region: virginia
+    persistenceMode: off
     ipAllowList: []
 
 databases:
   - name: strengthtracker-db
-    plan: 0.5c-1g
-    region: ohio
+    plan: 0.1c-256mb
+    diskSizeGB: 1
+    region: virginia
     postgresMajorVersion: "17"
     ipAllowList: []
