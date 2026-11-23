@@ -2,7 +2,7 @@
 
 a runnable source conversion of the revised strengthtracker 3 streamlit application. the client is an expo/react native typescript app; the server is django + django rest framework. streamlit and sqlalchemy are no longer runtime dependencies.
 
-this is source code, not an app-store binary or a deployed service. the old streamlit script and database are not modified.
+this is source code for the render-hosted website, not an app-store binary. the old streamlit script and database are not modified.
 
 ## quick start: local backend
 
@@ -166,4 +166,4 @@ use postgres, a properly configured https reverse proxy, `DEBUG=0`, a fresh rand
 
 local drafts are account-scoped but not encrypted; native refresh tokens use [expo securestore](https://docs.expo.dev/versions/latest/sdk/securestore/). web tokens are memory-only. logged data and uploads are sensitive: device locks, host/disk encryption, transport security, retention and deletion policy remain deployment responsibilities.
 
-no native device/simulator run, full visual acceptance test, app-store build, hosted deployment or external security audit has been completed. model outputs are uncertain estimates, not clinical or physiological measurements.
+the website is deployed on render. no native device/simulator run, full visual acceptance test, app-store build, complete hosted workout/import/forecast/export smoke pass or external security audit has been completed. model outputs are uncertain estimates, not clinical or physiological measurements.

@@ -12,12 +12,22 @@ current primary stack:
 - django backend
 - django rest framework api
 - relational database through django
-- render as the intended hosted backend
+- render as the hosted backend and website
 - git/github as the canonical source of code and durable project state
 
 do not replace the stack or perform a broad rewrite unless explicitly requested.
 
 before assuming directory names or architecture, inspect the repository. preserve the structure that actually exists.
+
+## current repository and new-pc handoff
+
+the canonical source is `https://github.com/ssarutto/strengthtracker` on `main`. clone it on a new pc; do not assume the old workspace path exists there. the repository has `backend/` for django, domain logic, migrations and the database worker; `mobile/` for expo/react native and the web build; `render.yaml`, `Dockerfile.render` and `backend/start_render.sh` for hosting; and `.github/workflows/test.yml` for ci. read `README.md` for startup and `docs/architecture.md` and `docs/model.md` for system and mathematical behavior.
+
+authenticate to the private github repository on the new pc. use python 3.12 and node 24. create a new virtual environment from `backend/requirements.txt`, run django migrations for a new local database, and install the mobile client with `npm ci` in `mobile/`. use the tracked `.env.example` and `mobile/.env.example` as local configuration templates, without copying production secrets into git. start the api, database worker and expo client using the commands in `README.md`. the canonical checks are `python manage.py test tracker.tests --noinput` and `python manage.py makemigrations --check --dry-run` from `backend/`, plus `npm test`, `npm run typecheck` and `npx expo export --platform all --max-workers 2` from `mobile/`.
+
+git does not transfer local `.env` files, sqlite databases, private uploads, or the ignored `strengthtracker.json` archive. transfer any needed private data and credentials separately through a secure channel. never commit them for convenience. the archive is absent from the current tracked tree but was present in the initial git commit; do not retrieve or republish it from history. before pushing, inspect `git status`, the staged diff, and tracked file names for private material.
+
+the hosted `Hermes` service at `https://hermes-kifs.onrender.com/` serves the expo web build and django api. the current render configuration uses postgresql for records, a private upload disk, and key value for shared cache/throttling. on 2026-11-22, `/health/` returned 200 and public registration returned 403. those checks do not establish that all hosted workout, import, export and forecast flows or physical-device expo go behavior pass; verify them before broader release.
 
 ## product principles
 
@@ -142,9 +152,9 @@ the interface should expose model behavior rather than merely presenting numbers
 
 ### bulk import
 
-excel/spreadsheet bulk session import is an intended project capability.
+excel/spreadsheet bulk session import is implemented; preserve it when changing data models or session schemas.
 
-when modifying data models or session schemas, preserve compatibility with bulk import or update the import path accordingly.
+when modifying data models or session schemas, update and verify the import path accordingly.
 
 ## frontend/backend boundaries
 
@@ -181,7 +191,7 @@ do not weaken authentication globally merely to make a development request succe
 
 ## deployment
 
-render is the current intended internet-accessible backend deployment target.
+render is the current internet-accessible deployment target. `Hermes` uses the github `main` branch as its source. keep public registration closed and django admin disabled until the owner explicitly approves a change.
 
 development behavior and production behavior should remain separable through configuration/environment variables.
 
@@ -245,6 +255,8 @@ use the following files when they exist:
 - `docs/model.md`
 - `docs/architecture.md`
 
+`docs/project-state.md` does not currently exist. use the tracked readme, architecture/model docs, tests and git history for continuation; add a concise project-state ledger only when a substantial task calls for it.
+
 ### `docs/project-state.md`
 
 use this as a concise continuation ledger containing:
@@ -297,16 +309,13 @@ if these files do not yet exist, creating them during an appropriate substantial
 
 ## known areas requiring attention
 
-the following issues/features have previously been identified and should be considered when touching the relevant subsystem:
+date-only manual logging, a scheme-dependent next-session working-weight prescription, and spreadsheet import are implemented and covered by tests. preserve those behaviors. the following earlier issues or design goals still warrant inspection when touching their subsystem; do not assume each is an active bug:
 
 - synthetic recovery simulation has rendered unprocessed/raw code rather than its intended output.
-- next-session forecast has returned 1rm rather than scheme-dependent working weight.
 - portions of the ui have incorrectly rendered all text in lowercase.
 - graph legends have not clearly identified which visual series corresponds to which data.
-- session logging should use date only rather than date plus time.
 - calibration/diagnostic output needs more explanatory text.
 - population priors should be augmented by beginner/intermediate/advanced reference priors and sensible initialization from early user performance.
-- spreadsheet/excel bulk upload is an intended capability.
 
 do not assume every item remains unfixed. inspect current code and behavior before changing it.
 
