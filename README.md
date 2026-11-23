@@ -6,7 +6,7 @@ this is source code for the render-hosted website, not an app-store binary. the 
 
 ## quick start: local backend
 
-requires python 3.12 and node 24 lts. open a terminal in the extracted project directory.
+requires python 3.12 and node 26 lts. open a terminal in the extracted project directory.
 
 ```bash
 cd backend

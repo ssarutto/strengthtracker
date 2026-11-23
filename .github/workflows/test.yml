@@ -34,7 +34,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: '26'
           cache: npm
           cache-dependency-path: mobile/package-lock.json
       - run: npm ci
@@ -43,3 +43,5 @@ jobs:
         working-directory: mobile
       - run: npx expo export --platform all --max-workers 2
         working-directory: mobile
+      - name: Build the Render image
+        run: docker build --file Dockerfile.render .
