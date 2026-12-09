@@ -16,7 +16,7 @@ export default function HistoryScreen({navigation}: any) {
     return () => { gone = true; };
   }, [liftId, offset, revision]);
   const factor = user!.display_unit === 'kg' ? 2.2046226218487757 : 1;
-  return <Screen><PageIntro index="03" title="Session history" description="Review your logged work, correct entries, and track the evidence behind the model."/><LiftChoice/><Button title="Refresh history" secondary disabled={task.busy} onPress={() => task.run(refresh)}/><ErrorBox message={task.error}/>{loading && <Busy/>}
+  return <Screen><PageIntro index="03" title="Session History" description="Review your logged work and adjust past entries."/><LiftChoice/><Button title="Refresh history" secondary disabled={task.busy} onPress={() => task.run(refresh)}/><ErrorBox message={task.error}/>{loading && <Busy/>}
     {operation && <Card><Txt>session deleted. it can be restored unless a later edit conflicts.</Txt><Button title="Undo deletion" disabled={task.busy} onPress={() => task.run(async () => { await api(`/operations/${operation}/undo/`, 'POST', {}, undoKey); setOperation(null); setUndoKey(newKey()); await refresh(); })}/></Card>}
     {!loading && !rows.length && <Txt muted>no sessions for this lift yet.</Txt>}
     {rows.map(w => <Card key={w.id}><Txt large>{w.local_date}</Txt><Txt>{w.lift_name} · {w.session_tag}</Txt><Txt muted>Version {w.version}</Txt>

@@ -37,7 +37,7 @@ export default function DashboardScreen() {
   const prescription = prediction?.prescription;
   const suggested = prescription ? practicalLoad(prescription, unit) : null;
   return <Screen>
-    <View style={{gap: 8, paddingVertical: 8, paddingLeft: 16, borderLeftWidth: 2, borderLeftColor: c.accent}}><View style={{flexDirection: 'row', alignItems: 'center', gap: 8}}><Eyebrow>Performance intelligence / 01</Eyebrow><View style={{height: 1, flex: 1, backgroundColor: c.border}}/></View><Text style={{color: c.text, fontSize: 34, lineHeight: 40, fontWeight: '800', letterSpacing: -.5}}>Strength overview</Text><Txt muted>Current capacity, observed work, and the next session.</Txt></View>
+    <View style={{gap: 8, paddingVertical: 8, paddingLeft: 16, borderLeftWidth: 2, borderLeftColor: c.accent}}><View style={{flexDirection: 'row', alignItems: 'center', gap: 8}}><Eyebrow>StrengthTracker / 01</Eyebrow><View style={{height: 1, flex: 1, backgroundColor: c.border}}/></View><Text style={{color: c.text, fontSize: 34, lineHeight: 40, fontWeight: '800', letterSpacing: -.5}}>Strength Overview</Text></View>
     <View style={{flexDirection: 'row', gap: 8, alignItems: 'flex-end', flexWrap: 'wrap'}}><View style={{flex: 1, minWidth: 190}}><LiftChoice/></View><View style={{minWidth: 110}}><Button title="Refresh" secondary onPress={() => setReload(x => x + 1)}/></View></View>
     {loading && <Busy label="Loading lift analysis…"/>}<ErrorBox message={loadError}/>
     {data && <>

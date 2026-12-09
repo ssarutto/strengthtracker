@@ -10,6 +10,7 @@ import Svg, {Circle, Path, Rect} from 'react-native-svg';
 import {AppProvider, useApp} from './src/state';
 import {Screen, Busy, ErrorBox, Button, useColors} from './src/ui';
 import AuthScreen from './src/screens/AuthScreen';
+import DemoScreen from './src/screens/DemoScreen';
 import DashboardScreen from './src/screens/DashboardScreen';
 import LogScreen from './src/screens/LogScreen';
 import HistoryScreen from './src/screens/HistoryScreen';
@@ -53,11 +54,14 @@ function MainTabs() {
 }
 function Root() {
   const {user, starting, startError, retry} = useApp(), colors = useColors();
+  const [demo, setDemo] = React.useState(() => Platform.OS === 'web' &&
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('demo') === '1');
+  if (demo) return <DemoScreen onExit={() => setDemo(false)}/>;
   if (starting) return <Screen><Busy label="restoring session…"/></Screen>;
-  if (!user && startError) return <Screen><ErrorBox message={startError}/><Button title="retry connection" onPress={retry}/></Screen>;
+  if (!user && startError) return <Screen><ErrorBox message={startError}/><Button title="Retry connection" onPress={retry}/><Button title="Demo Mode" onPress={() => setDemo(true)}/></Screen>;
   const base = DarkTheme;
   return <NavigationContainer theme={{...base, colors: {...base.colors, background: colors.bg, card: colors.card, text: colors.text, primary: colors.accent, border: colors.border}}}>
-    <Stack.Navigator key={user?.id || 'anonymous'}>{user ? <><Stack.Screen name="main" component={MainTabs} options={{headerShown: false}}/><Stack.Screen name="edit" component={LogScreen} options={{title: 'Edit session'}}/></> : <Stack.Screen name="auth" component={AuthScreen} options={{headerShown: false}}/>}</Stack.Navigator>
+    <Stack.Navigator key={user?.id || 'anonymous'}>{user ? <><Stack.Screen name="main" component={MainTabs} options={{headerShown: false}}/><Stack.Screen name="edit" component={LogScreen} options={{title: 'Edit session'}}/></> : <Stack.Screen name="auth" options={{headerShown: false}}>{() => <AuthScreen onDemo={() => setDemo(true)}/>}</Stack.Screen>}</Stack.Navigator>
   </NavigationContainer>;
 }
 export default function App() {

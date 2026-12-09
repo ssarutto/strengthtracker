@@ -1,8 +1,28 @@
-# strengthtracker 4 · react native + django
+# StrengthTracker · From workout history to the next working weight
 
-a runnable source conversion of the revised strengthtracker 3 streamlit application. the client is an expo/react native typescript app; the server is django + django rest framework. streamlit and sqlalchemy are no longer runtime dependencies.
+Choosing a working weight gets harder when recent sessions reflect both strength and fatigue. StrengthTracker uses logged sets and reported reps in reserve (RIR) to estimate capacity, quantify forecast uncertainty, and suggest weight, sets, and reps for the next session.
 
-this is source code for the render-hosted website, not an app-store binary. the old streamlit script and database are not modified.
+[Open the public demo](https://hermes-kifs.onrender.com/?demo=1) or choose **Demo Mode** on the sign-in screen.
+
+![Synthetic bench press forecast, predictive interval, and recent sessions](docs/demo-overview.png)
+
+## Walk through a training session
+
+1. Open **Home** to see the synthetic lifter's next prescription. Switch between three sets of five and three sets of eight to see how the working weight changes.
+2. Open **Log** and choose **Log sample session**. The replay advances by one workout and displays the forecast generated from the updated history.
+3. Open **Past** to inspect the recorded sets. **Reset demo** returns to the original history. All demo interactions run locally using bundled outputs from the Python estimator.
+
+## How the forecast works
+
+A two-state filter tracks fresh strength and a fatigue offset. Sets in the same session share some error, so logging three sets cannot eliminate uncertainty about the day. The backend supports parameter calibration, propagates uncertainty into forecasts, and evaluates predictions chronologically. [Mathematics and assumptions](docs/model.md)
+
+## Results and limitations
+
+In a separate historical benchmark on 64 held-out sessions from two lifters, normalized absolute error averaged 8.21% for last session, 6.07% for a five-session mean, 5.83% for an exponentially weighted average, and 6.24% for a dose-driven research model. The target was demonstrated performance under historical training choices. The logs lacked effort labels. We retained the production estimator pending prospective comparisons with observed effort and adherence. Prescription-completion probabilities remain a research objective.
+
+## Reproduce the synthetic example
+
+With the backend environment below activated, run `python build_public_demo.py` from `backend/`. It generates a 24-session seeded history, the two replay snapshots, and an eight-session chronological backtest against last-session and exponentially weighted baselines. [Sample workout CSV](docs/demo-sessions.csv) · [Evaluation design](docs/evaluation.md)
 
 ## quick start: local backend
 
@@ -167,3 +187,6 @@ use postgres, a properly configured https reverse proxy, `DEBUG=0`, a fresh rand
 local drafts are account-scoped but not encrypted; native refresh tokens use [expo securestore](https://docs.expo.dev/versions/latest/sdk/securestore/). web tokens are memory-only. logged data and uploads are sensitive: device locks, host/disk encryption, transport security, retention and deletion policy remain deployment responsibilities.
 
 the website is deployed on render. no native device/simulator run, full visual acceptance test, app-store build, complete hosted workout/import/forecast/export smoke pass or external security audit has been completed. model outputs are uncertain estimates, not clinical or physiological measurements.
+
+## Further reading
+[Architecture](docs/architecture.md) · [Mathematical model](docs/model.md) · [Evaluation and priorities](docs/evaluation.md)

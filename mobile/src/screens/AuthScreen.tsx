@@ -5,7 +5,7 @@ import {useApp} from '../state';
 import {User} from '../types';
 import {Screen, Card, Txt, Eyebrow, Field, Button, ErrorBox, useColors, useTask} from '../ui';
 
-export default function AuthScreen() {
+export default function AuthScreen({onDemo}: {onDemo: () => void}) {
   const registrationOpen = process.env.EXPO_PUBLIC_REGISTRATION_OPEN !== '0';
   const {setUser} = useApp(), task = useTask(), c = useColors();
   const [mode, setMode] = useState<'login' | 'register' | 'recover'>('login');
@@ -14,6 +14,7 @@ export default function AuthScreen() {
   if (welcome) return <Screen><View style={{width: '100%', maxWidth: 480, alignSelf: 'center'}}><Card accent><Eyebrow>Secure credential / one time</Eyebrow><Txt large>Save your recovery key</Txt><Txt>This is shown once. Keep it in your password manager; it is the only self-service password reset method.</Txt><Txt>{welcome.recovery_key}</Txt><Button title="I saved the key · Continue" onPress={() => setUser(welcome.user)}/></Card></View></Screen>;
   return <Screen><View style={{width: '100%', maxWidth: 480, alignSelf: 'center', gap: 16}}><View style={{paddingTop: 24, paddingBottom: 16, gap: 8}}><Eyebrow>Training intelligence / secure access</Eyebrow><Text style={{color: c.text, fontSize: 40, lineHeight: 46, fontWeight: '800', letterSpacing: -1}}>STRENGTH</Text><Text style={{color: c.accent, fontSize: 40, lineHeight: 46, fontWeight: '800', letterSpacing: -1}}> / TRACKER</Text><Txt muted>Log the work. Track the uncertainty. Know what to lift next.</Txt></View><Card accent>
     <Eyebrow>{mode === 'register' ? 'New athlete' : mode === 'recover' ? 'Account recovery' : 'Athlete access'}</Eyebrow><Txt large>{mode === 'register' ? 'Create account' : mode === 'recover' ? 'Recover account' : 'Welcome back'}</Txt>
+    {mode === 'login' && <Button title="Demo Mode" secondary disabled={task.busy} onPress={onDemo}/>}
     <Field label="Username" value={username} onChangeText={setUsername}/>
     <Field label={mode === 'recover' ? 'New password' : 'Password'} value={password} onChangeText={setPassword} secure/>
     {mode === 'recover' && <Field label="Recovery key" value={key} onChangeText={setKey} secure/>}

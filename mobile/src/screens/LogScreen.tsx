@@ -82,7 +82,7 @@ export default function LogScreen({navigation, route}: any) {
   const addLift = <Card><Field label="New lift name" value={name} onChangeText={setName}/><Button title="Add lift" secondary disabled={!name.trim() || task.busy} onPress={() => task.run(async () => {
     const lift = await api<{id: number}>('/lifts/', 'POST', {name}); await refresh(); setLiftId(lift.id); setName('');
   })}/></Card>;
-  return <Screen><PageIntro index="02" title={editId ? 'Edit session' : 'Log session'} description="Capture the work. Each set informs workload; eligible sets inform capacity."/>{!editId && <LiftChoice/>}{!editId && !liftId && addLift}<ErrorBox message={task.error}/>{loading && <Busy/>}
+  return <Screen><PageIntro index="02" title={editId ? 'Edit session' : 'Log Session'}/>{!editId && <LiftChoice/>}{!editId && !liftId && addLift}<ErrorBox message={task.error}/>{loading && <Busy/>}
     {editId ? workout && <WorkoutForm key={`edit-${workout.id}-${workout.version}`} workout={workout} liftId={workout.lift_id} onSaved={() => navigation.goBack()}/> : liftId && <WorkoutForm key={`${user!.id}-${liftId}-${user!.display_unit}`} liftId={liftId} onSaved={() => navigation.navigate('history')}/>}
     {!editId && !!liftId && addLift}
   </Screen>;

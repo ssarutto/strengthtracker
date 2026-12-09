@@ -36,9 +36,9 @@ export function Eyebrow({children}: {children: React.ReactNode}) {
   const c = useColors();
   return <Text style={{color: c.accent, fontSize: 11, lineHeight: 16, fontWeight: '700', letterSpacing: 1.5, textTransform: 'uppercase', fontFamily: mono}}>{children}</Text>;
 }
-export function PageIntro({index, title, description}: {index: string; title: string; description: string}) {
+export function PageIntro({index, title, description}: {index: string; title: string; description?: string}) {
   const c = useColors();
-  return <View style={{gap: 8, paddingVertical: 8, paddingLeft: 16, borderLeftWidth: 2, borderLeftColor: c.signal}}><View style={{flexDirection: 'row', alignItems: 'center', gap: 8}}><Eyebrow>StrengthTracker / {index}</Eyebrow><View style={{height: 1, flex: 1, backgroundColor: c.border}}/></View><Text style={{color: c.text, fontSize: 32, lineHeight: 39, fontWeight: '800', letterSpacing: -.5}}>{title}</Text><Txt muted>{description}</Txt></View>;
+  return <View style={{gap: 8, paddingVertical: 8, paddingLeft: 16, borderLeftWidth: 2, borderLeftColor: c.signal}}><View style={{flexDirection: 'row', alignItems: 'center', gap: 8}}><Eyebrow>StrengthTracker / {index}</Eyebrow><View style={{height: 1, flex: 1, backgroundColor: c.border}}/></View><Text style={{color: c.text, fontSize: 32, lineHeight: 39, fontWeight: '800', letterSpacing: -.5}}>{title}</Text>{description && <Txt muted>{description}</Txt>}</View>;
 }
 export function SectionHeader({index, title, detail}: {index: string; title: string; detail?: string}) {
   const c = useColors();
