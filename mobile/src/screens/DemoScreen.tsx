@@ -1,8 +1,8 @@
 import React from 'react';
 import {View} from 'react-native';
 import fixture from '../demo.json';
-import {Screen, Card, Txt, Eyebrow, Button, PageIntro, useColors} from '../ui';
-import {Chart} from '../charts';
+import {Screen, Card, Txt, Eyebrow, Button, PageIntro, SectionHeader} from '../ui';
+import {OverviewHeading, OverviewSignals, WorkingLoad} from '../overview';
 
 type Props = {
   page: 'overview' | 'log' | 'history';
@@ -19,23 +19,23 @@ export default function DemoScreen({page, logged, scheme, setScheme, onLog, onRe
   const forecast = snapshot.predictions[scheme];
   const next = fixture.sessions[fixture.sessions.length - 1];
   const work = forecast.prescription;
-  const colors = useColors();
+
   return <Screen>
-    <Eyebrow>Bench press · Demo Mode</Eyebrow>
+    {page !== 'overview' && <Eyebrow>Bench press · Demo Mode</Eyebrow>}
     {page === 'overview' && <>
-      <PageIntro index="01" title="Strength Overview"/>
+      <OverviewHeading/>
+      <Eyebrow>Bench press / Demo Mode</Eyebrow>
+      <OverviewSignals data={{current: snapshot.current, sessions: history.length, records: snapshot.chart,
+        records_total: snapshot.chart.length, gain: snapshot.gain, note: 'Estimate as of the latest logged workout.'}}
+        rows={snapshot.chart} unit="lb" fmt={value => value.toFixed(1) + ' lb'}/>
+      <SectionHeader index="03" title="Next-session forecast" detail="Choose a set scheme to calculate a working load."/>
       <Card accent><Eyebrow>Next session · {snapshot.date}</Eyebrow>
-        <Txt large>{Math.round(work.weight_lb / 5) * 5} lb · {work.sets} × {work.reps}</Txt>
-        <Txt>Target {work.rir} reps in reserve</Txt>
+        <WorkingLoad suggested={Math.round(work.weight_lb / 5) * 5} unit="lb" {...work}/>
         <Button secondary title={scheme === 0 ? 'Try 3 × 8' : 'Try 3 × 5'} onPress={() => setScheme(1-scheme)}/>
       </Card>
       <Card><Eyebrow>Forecast capacity</Eyebrow><Txt large>{Math.round(forecast.mean)} lb</Txt>
         <Txt>95% predictive interval: {Math.round(forecast.low)}–{Math.round(forecast.high)} lb</Txt>
         <Txt muted>Expected session-average capacity for this scheme. The interval includes measurement noise.</Txt>
-        <Chart rows={snapshot.chart} unit="lb" lines={[
-          {key: 'observed', label: 'Observed capacity', color: colors.signal},
-          {key: 'fresh', label: 'Filtered fresh strength', color: colors.accent},
-        ]}/>
       </Card>
     </>}
     {page === 'log' && <>

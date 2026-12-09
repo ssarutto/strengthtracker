@@ -4,7 +4,7 @@ Choosing a working weight gets harder when recent sessions reflect both strength
 
 [Open the public demo](https://hermes-kifs.onrender.com/?demo=1) or choose **Demo Mode** on the sign-in screen.
 
-![Synthetic bench press forecast, predictive interval, and recent sessions](docs/demo-overview.png)
+![Demo Home showing available and fresh bench press capacity, the predictive range, and performance over time](docs/demo-overview.png)
 
 ## Walk through a training session
 
