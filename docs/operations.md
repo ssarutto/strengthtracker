@@ -1,0 +1,145 @@
+# Local development and operations
+
+## quick start: local backend
+
+requires python 3.12 and node 24 lts. open a terminal in the extracted project directory.
+
+```bash
+cd backend
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver 0.0.0.0:8000
+```
+
+in a second terminal, activate that same virtual environment and run the worker:
+
+```bash
+cd backend
+source .venv/bin/activate
+python manage.py runworker
+```
+
+without the worker, logging and history work, but analysis/import jobs remain queued. `python manage.py runworker --once` drains the current queue and exits.
+
+local development uses a new `backend/db.sqlite3`. do not point it at the old streamlit database. the sample `.env` is read by compose, not automatically by plain `manage.py`; export environment variables in your shell for the latter.
+
+## start the mobile client
+
+in a third terminal:
+
+```bash
+cd mobile
+npm ci
+cp .env.example .env
+npm start
+```
+
+set `EXPO_PUBLIC_API_URL` in `mobile/.env` for the device you are using, then restart expo after changing it:
+
+| client | development api address |
+| --- | --- |
+| browser on your computer | `http://localhost:8000/api/v1` |
+| ios simulator on the backend computer | `http://localhost:8000/api/v1` |
+| android emulator on the backend computer | `http://10.0.2.2:8000/api/v1` |
+| physical iphone/android device | `http://YOUR_COMPUTER_LAN_IP:8000/api/v1` |
+
+for a physical phone, put both devices on the same network, allow port 8000 through the computer's firewall, and add the computer's lan ip to the backend `ALLOWED_HOSTS` environment variable before restarting it. `localhost` on your phone means the phone, not your computer. on linux, use a physical iphone with the expo go version compatible with sdk 57; the ios simulator requires macos/xcode.
+
+example development backend launch for a phone (substitute your actual ip):
+
+```bash
+ALLOWED_HOSTS=localhost,127.0.0.1,192.168.1.20 python manage.py runserver 0.0.0.0:8000
+```
+
+press `w` in expo for web. use `npm run android` or `npm run ios` for an installed emulator/simulator. standalone builds require your own application identifiers, signing, and an https api; the `com.example.strengthtracker` identifiers are placeholders.
+
+register in the app and save the once-only recovery key in a password manager. there is no email-based password reset service. all accounts and histories start empty.
+
+## optional: postgres with docker compose
+
+from the project root:
+
+```bash
+cp .env.example .env
+# edit .env: choose a database password and appropriate hosts
+docker compose up --build
+```
+
+this starts postgres, the api, and a separate worker. start the mobile client separately as above. database and private uploads live in named volumes. `docker compose down` retains them; do not use `down -v` unless you intend to erase those volumes.
+
+compose is a local-development configuration, not an internet-facing production deployment. See the [dated validation record](validation.md) for release checks.
+
+## migrate existing data
+
+read [migration instructions](migration.md) before touching real data. make a consistent backup first, test a dry run, and compare exported session/set counts and spot-check dates and loads before switching apps.
+
+```bash
+# from backend/, with its virtual environment active
+python manage.py migrate_legacy /absolute/path/streamlit-backup.db
+python manage.py migrate_legacy /absolute/path/streamlit-backup.db --commit
+```
+
+this copies active history into the new django database and preserves compatible password hashes. first successful login upgrades old hashes automatically. incompatible mathematical parameters are retained for reference, not silently applied to the new model. the original database remains unchanged. old deleted sessions, undo journals and import receipts remain in that backup and are not migrated.
+
+for a json export (including one exported from a postgres-backed streamlit app), register an empty destination account first:
+
+```bash
+python manage.py restore_archive /absolute/path/strengthtracker.json --username YOUR_USERNAME
+python manage.py restore_archive /absolute/path/strengthtracker.json --username YOUR_USERNAME --commit
+```
+
+## try synthetic data
+
+after registering a disposable demo account:
+
+```bash
+python manage.py seed_demo --username YOUR_DEMO_USERNAME --sessions 36
+```
+
+this adds clearly labelled synthetic sessions to a demo lift, never real-user credentials. refresh the app afterward. the dates begin in 2024; forecasts for today will therefore reflect a long gap.
+
+## bulk spreadsheet workflow
+
+1. choose the workbook/csv from the import tab.
+2. inspect each wanted sheet and confirm its header row and field mappings.
+3. confirm source units, timezone and date order. leave missing rir unknown unless you deliberately supply a default.
+4. add each configured sheet to the batch, then validate.
+5. review chronological sessions, row errors and conflicts. every row is checked; the screen displays only the first 100 preview sessions/errors, with a full error download.
+6. choose skip, merge or replace; explicitly confirm review, then commit.
+
+the import is all-or-nothing. a stale preview must be regenerated. merge appends sets and can double-count overlapping exports that are not identical chunks; skip is the default. the set-number column is distinct from the set-count column. ambiguous dates are rejected unless you choose their interpretation. blank date/lift forward-filling is optional and resets across blank rows.
+
+limits: 50 mb uploaded file, 512 mb expanded excel archive, 30 configured sheets, 100,000 data rows per sheet, 250,000 expanded sets per batch, and 1,000 sets per lift/session. a 48-hour-old preview expires. at most four pending jobs and 30 retained uploads per account; old uploads can be removed in settings without removing committed sessions. split particularly large batches to reduce memory use and transaction duration.
+
+## tests and api documentation
+
+```bash
+cd backend
+python manage.py test tracker.tests --noinput
+python manage.py makemigrations --check --dry-run
+python manage.py spectacular --validate --fail-on-warn --file schema.yml
+cd ../mobile
+npm test
+npm run typecheck
+npx expo export --platform all --max-workers 2
+```
+
+the public api explorer is at `/api/docs/`; the public openapi schema is at `/api/schema/`, and a generated snapshot is included in `backend/schema.yml`. these expose endpoint definitions, never workout data; authorize with a bearer token to try protected endpoints. see [api conventions](api.md), [architecture/security](architecture.md), and [validation record](validation.md).
+
+## Hosted website on Render
+
+The root [Render Blueprint](../render.yaml) builds the Expo web app into the Django image. The website, `/api/v1/`, and `/health/` share one HTTPS provider URL. The existing Expo Go client still uses its configured `EXPO_PUBLIC_API_URL`. For local browser use, run `npm run web` in `mobile` with `EXPO_PUBLIC_API_URL=http://localhost:8000/api/v1` and the local backend.
+
+The first deployment is review only. Registration returns HTTP 403 and the hosted UI says it is closed. Existing accounts can sign in; create private review accounts as ordinary Django users through an authenticated Render Shell, without granting staff or superuser access. Keep registration closed until the owner explicitly approves opening it. Opening registration later requires changing both the Render `REGISTRATION_OPEN` setting and the web build's `EXPO_PUBLIC_REGISTRATION_OPEN` value in `Dockerfile.render`, then redeploying. Verify the admin route remains unavailable and shared auth/job throttles work before that change. DRF throttling is a shared-cache abuse control, not a strict concurrent rate limit; Render's edge DDoS protection does not provide per-route limits.
+
+The web service starts migrations, the job worker, and Gunicorn. The worker and API share the upload disk because Render disks cannot be mounted by another service. This prevents horizontal scaling and may interrupt service during deploys. Confirm `/health/`, root asset loading, sign-in, date-only logging, a completed forecast and import job, and authenticated export on the provider URL before inviting users. Check at phone, tablet, and desktop widths. The browser keeps tokens in memory, so a reload requires sign-in again.
+
+Paid Postgres has point-in-time recovery; the upload disk has daily snapshots. These recover different data and must be checked separately. Before a risky release, record a logical database export and a copy of private uploads outside Render, then test restoration in isolation. For code-only rollback, restore the prior Render deploy. For data recovery, restore a new Postgres instance and separately restore the appropriate disk snapshot; reconcile uploaded files with database records before reopening writes. Never delete the current database or disk during a routine rollback.
+
+## before deployment
+
+use postgres, a properly configured https reverse proxy, `DEBUG=0`, a fresh random secret key of at least 50 characters, explicit allowed hosts/cors origins, scheduled backups, monitored workers and a shared edge rate limiter. do not expose django's development server or the compose database publicly. consult [django’s deployment checklist](https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/).
+
+local drafts are account-scoped but not encrypted; native refresh tokens use [expo securestore](https://docs.expo.dev/versions/latest/sdk/securestore/). web tokens are memory-only. logged data and uploads are sensitive: device locks, host/disk encryption, transport security, retention and deletion policy remain deployment responsibilities.

@@ -160,6 +160,34 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/demo/replay/:
+    post:
+      operationId: v1_demo_replay_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DemoWeights'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DemoWeights'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DemoWeights'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+          description: ''
   /api/v1/exports/{kind}/:
     get:
       operationId: v1_exports_retrieve
@@ -1008,6 +1036,24 @@ components:
       required:
       - password
       - username
+    DemoWeights:
+      type: object
+      properties:
+        weights:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+              format: double
+              maximum: 1000
+              minimum: 5
+            maxItems: 5
+            minItems: 1
+          maxItems: 24
+          minItems: 24
+      required:
+      - weights
     FileUpload:
       type: object
       properties:

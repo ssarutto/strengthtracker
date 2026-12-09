@@ -94,3 +94,7 @@ mapping fields: `date`, `time`, `lift`, `weight`, `reps`, `rir`, `rpe`, `sets`, 
 units are resolved in order: explicit load suffix, mapped unit cell, load-column heading, fallback unit. rir/rpe contradictions are errors. default rir is an explicit imputation option. date order can be `unambiguous`, `month/day`, or `day/month`.
 
 after preview succeeds, its result contains `preview_id`, summary, warnings, sample sessions and errors. send `{"policy":"skip"}` (or `merge` / `replace`) to the commit route. a source fingerprint catches exact imported chunks, but differently structured overlapping exports are not universally deduplicatable; review merges carefully.
+
+## Public demo replay
+
+`POST /api/v1/demo/replay/` accepts a `weights` array with one list of set weights per sample session, in chronological order. Each load must be 5–1,000 lb. The server supplies the sample dates, reps and RIR and returns two model snapshots, before and after the final workout. The endpoint works without an account and stores no edits.

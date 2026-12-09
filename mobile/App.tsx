@@ -11,6 +11,7 @@ import {AppProvider, useApp} from './src/state';
 import {Screen, Busy, ErrorBox, Button, useColors} from './src/ui';
 import AuthScreen from './src/screens/AuthScreen';
 import DemoScreen from './src/screens/DemoScreen';
+import demoFixture from './src/demo.json';
 import DashboardScreen from './src/screens/DashboardScreen';
 import LogScreen from './src/screens/LogScreen';
 import HistoryScreen from './src/screens/HistoryScreen';
@@ -58,14 +59,16 @@ function MainTabs() {
   </TabLayout>;
 }
 function DemoTabs({onExit}: {onExit: () => void}) {
+  const [replay, setReplay] = React.useState(demoFixture);
   const [logged, setLogged] = React.useState(false);
   const [scheme, setScheme] = React.useState(0);
   return <TabLayout>
     {(['overview', 'log', 'history'] as const).map(name =>
       <Tabs.Screen key={name} name={name}>{({navigation}) =>
-        <DemoScreen page={name} logged={logged} scheme={scheme} setScheme={setScheme}
+        <DemoScreen page={name} replay={replay} logged={logged} scheme={scheme} setScheme={setScheme}
+          onSave={(updated) => {setReplay(updated); navigation.navigate('overview');}}
           onLog={() => {setLogged(true); navigation.navigate('overview');}}
-          onReset={() => {setLogged(false); setScheme(0); navigation.navigate('overview');}}
+          onReset={() => {setReplay(demoFixture); setLogged(false); setScheme(0); navigation.navigate('overview');}}
           onExit={onExit}/>
       }</Tabs.Screen>)}
   </TabLayout>;

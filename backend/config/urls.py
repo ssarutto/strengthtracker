@@ -7,6 +7,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework_simplejwt.views import TokenRefreshView
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from tracker import views, auth
+from tracker.demo import DemoReplay
 from tracker import schema  # attach explicit OpenAPI schemas before the router is built
 
 router = DefaultRouter()
@@ -24,6 +25,7 @@ def web_app(request):
     return response
 
 api = [
+    path("demo/replay/", DemoReplay.as_view()),
     path("auth/register/", auth.AuthView.as_view(action="register")),
     path("auth/login/", auth.AuthView.as_view(action="login")),
     path("auth/recover/", auth.AuthView.as_view(action="recover")),

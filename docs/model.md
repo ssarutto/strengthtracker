@@ -1,14 +1,13 @@
-# mathematical continuity in the full-stack port
+# Strength and fatigue model
 
 ## Public demo walkthrough
 
 Each point on the demo chart uses observations available by that session. Smoothing can incorporate later workouts to refine historical estimates. Chronological evaluation uses predictions issued before the next observation. The working weight is conditional on the selected rep scheme. Measuring long-term programming benefit would require evidence about outcomes under alternative training choices.
 
-## scope
+## Model and units
 
-the mathematical source is the revised `strengthtracker_persistent.py`, app version 3.0.0, model identifier `session-gaussian-3`. the original script's sha256 is `ea258307f315e0b7d04ea23eedab3da4c205cc42814e77c4eca5a1da19682630`. the platform is now version 4.0.0; the model identifier remains unchanged because its state, parameterization and observation law are retained.
+The Django backend runs the session-gaussian-3 filter and smoother, computes likelihoods, calibrates parameters and produces predictive distributions. Loads are measured in pounds internally. Displaying kilograms uses 2.2046226218487757 lb per kg and leaves the estimated state unchanged.
 
-the extraction removed streamlit caching/decorators and sqlalchemy persistence, not the mathematics. the server executes the same pure-python filter, smoother, likelihood, optimization, mixture quantiles, backtest and simulation functions. input/output loads are pounds internally; kilograms use the exact factor `2.2046226218487757`. changing display units does not change the state.
 
 ## retained state and transition
 

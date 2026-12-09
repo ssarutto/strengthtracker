@@ -1,6 +1,16 @@
-# validation record
+# Validation record
 
-validated on 2026-09-05–06 using python 3.12.13, node 24.19.0 and npm 11.9.0. pinned direct backend dependencies are in `backend/requirements.txt`; the resolved mobile dependency graph is in `mobile/package-lock.json`.
+## December 9, 2026 - editable demo
+
+An anonymous Django client submitted the bundled weights and reproduced both original forecasts. Increasing a past set by 20 lb changed the estimated fresh capacity and replay chart. Removing a required set returned HTTP 400. OpenAPI validation, nine mobile tests, TypeScript and the Expo web export passed.
+
+## December 9, 2026 - public demo release f5bb8e8
+
+GitHub release checks passed. The hosted demo showed the shared Home charts and the December 9 workout. Logging the workout advanced the replay to 24 sessions. This check covered the browser demo. [Release checks](https://github.com/ssarutto/strengthtracker/actions/runs/48353751959)
+
+## September 2026 - initial platform validation
+
+validated on 2026-09-05â€“06 using python 3.12.13, node 24.19.0 and npm 11.9.0. pinned direct backend dependencies are in `backend/requirements.txt`; the resolved mobile dependency graph is in `mobile/package-lock.json`.
 
 | check | result |
 | --- | --- |
@@ -24,7 +34,7 @@ validated on 2026-09-05–06 using python 3.12.13, node 24.19.0 and npm 11.9.0. 
 - initialization, excluded-set workload, shared session noise floor and smoother cross-covariance gain uncertainty.
 - causal filtering, prefix-only backtest parameter selection, grid normalization, revised-history fallback and same-timestamp posterior-weight updates.
 - spreadsheet aliases, wide sets, units, rep schemes, ambiguous dates, decimal commas, separate time columns, daylight-saving errors, unknown rir and contradictory set ordering.
-- a 1904-epoch workbook and actual multi-sheet xlsx upload → inspection → queued preview → queued commit.
+- a 1904-epoch workbook and actual multi-sheet xlsx upload â†’ inspection â†’ queued preview â†’ queued commit.
 - 10,000 unsorted source rows expanded to 30,000 sets across 1,000 chronologically ordered sessions. this is a parser correctness exercise, not a maximum-load throughput benchmark.
 - api owner isolation for lifts, workouts, uploads, previews, jobs, forecasts and undo operations.
 - required idempotency headers, identical retries, changed-body conflicts, optimistic edits/deletes and undo guards.
@@ -45,8 +55,6 @@ react navigation 7 uses the old commonjs `query-string` namespace. a three-line 
 ## not verified here
 
 there was no android emulator, ios simulator or physical-device run. metro export verifies compilation/bundling, not native permissions, file-picker behavior, share sheets, keyboard layout or touch ergonomics. the supplied browser could not open the workspace's localhost preview, so no completed rendered-ui acceptance test is claimed.
-
-docker was unavailable, so the supplied compose stack was not executed. the included ci workflow runs tests with both sqlite and postgres, but that remote workflow has not been run by this task. local api tests used sqlite. there was no real-user database migration, hosted deployment, application signing, app-store submission, pen test or empirical physiological validation.
 
 ## manual acceptance checklist before using real data
 
