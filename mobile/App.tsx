@@ -35,7 +35,7 @@ function FocusTabButton(props: BottomTabBarButtonProps) {
   const [focused, setFocused] = React.useState(false);
   return <PlatformPressable {...props} onFocus={event => {setFocused(true); props.onFocus?.(event);}} onBlur={event => {setFocused(false); props.onBlur?.(event);}} style={[props.style, {borderWidth: focused ? 2 : 0, borderColor: c.signal, outlineStyle: focused && Platform.OS === 'web' ? 'solid' : undefined, outlineColor: c.signal, outlineWidth: focused && Platform.OS === 'web' ? 2 : undefined, outlineOffset: focused && Platform.OS === 'web' ? -2 : undefined}]}/>;
 }
-function MainTabs() {
+function TabLayout({children}: {children: React.ReactNode}) {
   const c = useColors(), {width} = useWindowDimensions();
   const desktop = Platform.OS === 'web' && width >= 900;
   return <Tabs.Navigator screenOptions={({route}) => ({tabBarActiveTintColor: c.accent, tabBarInactiveTintColor: c.muted,
@@ -47,21 +47,38 @@ function MainTabs() {
     tabBarIcon: ({color, focused}) => <TabGlyph name={route.name} color={color} focused={focused}/>,
     tabBarIconStyle: {marginBottom: 2},
     tabBarLabelStyle: {fontSize: desktop ? 12 : width < 360 ? 9 : 10, lineHeight: desktop ? 16 : width < 360 ? 12 : 13, marginTop: desktop ? 4 : 5, fontWeight: '700', letterSpacing: desktop ? .5 : 0, textTransform: 'uppercase'}})}>
+    {children}
+  </Tabs.Navigator>;
+}
+function MainTabs() {
+  return <TabLayout>
     <Tabs.Screen name="overview" component={DashboardScreen}/><Tabs.Screen name="log" component={LogScreen}/>
     <Tabs.Screen name="history" component={HistoryScreen}/><Tabs.Screen name="import" component={ImportScreen}/>
     <Tabs.Screen name="model" component={CalibrationScreen}/><Tabs.Screen name="settings" component={SettingsScreen}/>
-  </Tabs.Navigator>;
+  </TabLayout>;
+}
+function DemoTabs({onExit}: {onExit: () => void}) {
+  const [logged, setLogged] = React.useState(false);
+  const [scheme, setScheme] = React.useState(0);
+  return <TabLayout>
+    {(['overview', 'log', 'history'] as const).map(name =>
+      <Tabs.Screen key={name} name={name}>{({navigation}) =>
+        <DemoScreen page={name} logged={logged} scheme={scheme} setScheme={setScheme}
+          onLog={() => {setLogged(true); navigation.navigate('overview');}}
+          onReset={() => {setLogged(false); setScheme(0); navigation.navigate('overview');}}
+          onExit={onExit}/>
+      }</Tabs.Screen>)}
+  </TabLayout>;
 }
 function Root() {
   const {user, starting, startError, retry} = useApp(), colors = useColors();
   const [demo, setDemo] = React.useState(() => Platform.OS === 'web' &&
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('demo') === '1');
-  if (demo) return <DemoScreen onExit={() => setDemo(false)}/>;
-  if (starting) return <Screen><Busy label="restoring session…"/></Screen>;
-  if (!user && startError) return <Screen><ErrorBox message={startError}/><Button title="Retry connection" onPress={retry}/><Button title="Demo Mode" onPress={() => setDemo(true)}/></Screen>;
+  if (!demo && starting) return <Screen><Busy label="restoring session…"/></Screen>;
+  if (!demo && !user && startError) return <Screen><ErrorBox message={startError}/><Button title="Retry connection" onPress={retry}/><Button title="Demo Mode" onPress={() => setDemo(true)}/></Screen>;
   const base = DarkTheme;
   return <NavigationContainer theme={{...base, colors: {...base.colors, background: colors.bg, card: colors.card, text: colors.text, primary: colors.accent, border: colors.border}}}>
-    <Stack.Navigator key={user?.id || 'anonymous'}>{user ? <><Stack.Screen name="main" component={MainTabs} options={{headerShown: false}}/><Stack.Screen name="edit" component={LogScreen} options={{title: 'Edit session'}}/></> : <Stack.Screen name="auth" options={{headerShown: false}}>{() => <AuthScreen onDemo={() => setDemo(true)}/>}</Stack.Screen>}</Stack.Navigator>
+    {demo ? <DemoTabs onExit={() => setDemo(false)}/> : <Stack.Navigator key={user?.id || 'anonymous'}>{user ? <><Stack.Screen name="main" component={MainTabs} options={{headerShown: false}}/><Stack.Screen name="edit" component={LogScreen} options={{title: 'Edit session'}}/></> : <Stack.Screen name="auth" options={{headerShown: false}}>{() => <AuthScreen onDemo={() => setDemo(true)}/>}</Stack.Screen>}</Stack.Navigator>}
   </NavigationContainer>;
 }
 export default function App() {

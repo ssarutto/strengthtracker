@@ -12,3 +12,4 @@ mobile/.env
 *.log
 .DS_Store
 /strengthtracker.json
+/[Aa][Gg][Ee][Nn][Tt][Ss].[Mm][Dd]
